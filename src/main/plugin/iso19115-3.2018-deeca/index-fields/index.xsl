@@ -1776,14 +1776,29 @@
               }</resourceTemporalExtentDateRange>
           </xsl:when>
           <xsl:otherwise>
-            <indexingErrorMsg>Warning / Field resourceTemporalDateRange / Lower and upper bounds empty. Date range not indexed.</indexingErrorMsg>
+            <indexingErrorMsg type="object">
+              {
+              "string": "indexingErrorMsg-invalidBounds",
+              "type": "warning",
+              "values": { }
+              }
+            </indexingErrorMsg>
           </xsl:otherwise>
         </xsl:choose>
 
         <xsl:if test="$zuluStartDate != ''
                           and $zuluEndDate != ''
                           and $start &gt; $end">
-          <indexingErrorMsg>Warning / Field resourceTemporalDateRange / Lower range bound '<xsl:value-of select="$start"/>' can not be greater than upper bound '<xsl:value-of select="$end"/>'.</indexingErrorMsg>
+          <indexingErrorMsg type="object">
+            {
+              "string": "indexingErrorMsg-temporalRangeLowerGreaterThanUpper",
+              "type": "warning",
+              "values": {
+                "lowerBound": "<xsl:value-of select="util:escapeForJson($start)"/>",
+                "upperBound": "<xsl:value-of select="util:escapeForJson($end)"/>"
+              }
+            }
+          </indexingErrorMsg>
         </xsl:if>
 
 
