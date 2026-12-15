@@ -159,7 +159,7 @@
       <xsl:value-of select="$scopeAndName"/>
     </div>
 
-    <div class="alert alert-info"
+    <div class="alert alert-info gn-abstract"
          itemprop="description"
          itemscope="itemscope"
          itemtype="http://schema.org/description">
@@ -373,31 +373,33 @@
   </xsl:template>
 
 
-  <!-- Some major sections are boxed -->
+  <!-- Some major sections are boxed, only if they have child elements
+  and something to display. Empty values (eg. gco:Real, gco:CharacterString
+  without text) are not rendered. -->
   <xsl:template mode="render-field"
-                match="*[name() = $configuration/editor/fieldsWithFieldset/name or
-                         @gco:isoType = $configuration/editor/fieldsWithFieldset/name]|
-                       *[$isFlatMode = false() and not(gco:CharacterString)]">
+                match="*[(name() = $configuration/editor/fieldsWithFieldset/name or
+                          @gco:isoType = $configuration/editor/fieldsWithFieldset/name)
+                         and count(*) > 0]|
+                       *[$isFlatMode = false() and not(gco:CharacterString) and count(*) > 0]">
 
-    <div class="entry name">
-      <h2>
-        <xsl:call-template name="render-field-label">
-          <xsl:with-param name="languages" select="$allLanguages"/>
-        </xsl:call-template>
-        <xsl:apply-templates mode="render-value"
-                             select="@*"/>
-      </h2>
-      <div class="target">
-        <xsl:choose>
-          <xsl:when test="count(*) > 0">
-            <xsl:apply-templates mode="render-field" select="*"/>
-          </xsl:when>
-          <xsl:otherwise>
-            No information provided.
-          </xsl:otherwise>
-        </xsl:choose>
+    <xsl:variable name="content">
+      <xsl:apply-templates mode="render-field" select="*"/>
+    </xsl:variable>
+
+    <xsl:if test="count($content/*) > 0">
+      <div class="entry name">
+        <h2>
+          <xsl:call-template name="render-field-label">
+            <xsl:with-param name="languages" select="$allLanguages"/>
+          </xsl:call-template>
+          <xsl:apply-templates mode="render-value"
+                               select="@*"/>
+        </h2>
+        <div class="target">
+          <xsl:copy-of select="$content"/>
+        </div>
       </div>
-    </div>
+    </xsl:if>
   </xsl:template>
 
 
